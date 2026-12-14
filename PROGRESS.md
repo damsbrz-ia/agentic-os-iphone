@@ -57,7 +57,7 @@ Le contrôle GitHub Workers Builds de 419d2f0 a échoué. Son résumé public ne
 | Node | 24.24.0 dans .node-version, même valeur pour NODE_VERSION si définie |
 | Dépendances | npm ci avec les dépendances de développement, Wrangler 4.173.1 verrouillé |
 | Compilation | npm run build |
-| Version de prévisualisation hors production | npx wrangler versions upload |
+| Version de prévisualisation hors production | npx wrangler preview |
 | Déploiement de production après validation uniquement | npx wrangler deploy |
 
 Garder le dépôt complet accessible au build pour les imports du catalogue. Ne pas sélectionner dist comme racine. Seuls ses fichiers sont servis. Aucun script serveur, stockage distant ou abonnement supplémentaire requis.
@@ -67,3 +67,7 @@ Garder le dépôt complet accessible au build pour les imports du catalogue. Ne 
 Dans apps/iphone, exécuter npm ci puis npm run build et npm run check:worker. Après installation de Chromium pour Playwright, lancer npm test puis TEST_WORKER=1 npm test -- --workers=1. Les neuf scénarios passent sous Workers local avec Node 24.24.0 et Chromium. Le conteneur de test a nécessité de limiter la détection des interfaces réseau à la boucle locale via un préchargement Node temporaire, hors dépôt. Le nouveau test compare les ressources servies à dist, vérifie le repli HTML, les en-têtes CSP et le cache de sw.js. Aucun changement de schéma IndexedDB ni de logique applicative. Une URL de prévisualisation distincte dispose de sa propre base locale.
 
 Le contrôle Workers Builds du nouveau commit doit être vert avant toute fusion ou phase 3. La validation locale seule ne confirme pas le déploiement distant.
+
+### Diagnostic du contrôle Cloudflare sur 4866504
+
+Le journal privé confirme la racine /apps/iphone, Node 24.24.0, la réussite de npm run build et l’échec de npx wrangler preview avec Wrangler 4.173.1. La commande exige un bloc [previews] même vide. Ce bloc est ajouté sans modifier les assets ni la production. La validation distante se lit dans le contrôle Workers Builds du dernier commit de la PR nº 2.
