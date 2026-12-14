@@ -71,3 +71,12 @@ Le contrôle Workers Builds du nouveau commit doit être vert avant toute fusion
 ### Diagnostic du contrôle Cloudflare sur 4866504
 
 Le journal privé confirme la racine /apps/iphone, Node 24.24.0, la réussite de npm run build et l’échec de npx wrangler preview avec Wrangler 4.173.1. La commande exige un bloc [previews] même vide. Ce bloc est ajouté sans modifier les assets ni la production. La validation distante se lit dans le contrôle Workers Builds du dernier commit de la PR nº 2.
+
+## Phase 3 · 15 décembre 2026
+
+La prévisualisation Workers de la phase 2 a réussi sur a0e8a4f. La phase 3 part de main après fusion de la PR nº 2, commit 214d717. Voir [le guide de l’Assistant](PHASE_3.md).
+
+- Routage par règles, CEO Agent, dix managers et vingt profils, suspension et autorisation par tentative, file locale avec dépendances, journaux et vérifications.
+- Cinq workflows déterministes. Passerelle Codex manuelle avec un guide original ou personnalisé, contrôle de ticket et validation explicite des preuves. Adaptateur IA non connecté.
+- État des missions isolé dans IndexedDB. Aucun changement de schéma pour les notes, tâches ou données existantes. Aucun service externe activé.
+- Compilation TypeScript/Vite, contrôle Wrangler et 16 scénarios Playwright réussis avec Chromium et Workers local. Même limitation de détection réseau du conteneur que pour le correctif précédent. Les validateurs Python confirment 47 compétences et 3 fichiers de cas. Les tests de transfert portent sur le format et les contrôles d’import, sans appel à un modèle. Safari sur iPhone physique reste à tester.

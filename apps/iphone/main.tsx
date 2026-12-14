@@ -1,3 +1,4 @@
+import { Assistant } from "./Assistant";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
@@ -168,154 +169,164 @@ function App() {
         ///　Agentic OS{" "}
         <small>{offline ? "Hors ligne disponible" : "Sur cet appareil"}</small>
       </header>
-      <p>
-        {new Date().toLocaleDateString("fr-FR", {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          timeZone: zone,
-        })}
-      </p>
-      <h1>{["Aujourd’hui", "Mes tâches", "Mes notes", "Mon espace"][tab]}</h1>
-      {space && (
-        <div className="groups">
-          {labels.map((name, k) => (
-            <button
-              key={k}
-              aria-pressed={group === k}
-              onClick={() => {
-                select(k);
-                search("");
-                report("");
-              }}
-            >
-              {k ? name : "Tout"}
-            </button>
-          ))}
-        </div>
-      )}
-      {tab !== 0 && (
+      {tab === 4 ? (
+        <Assistant items={all} />
+      ) : (
         <>
-          <input
-            className="search"
-            type="search"
-            aria-label="Rechercher"
-            placeholder="Rechercher"
-            value={query}
-            onChange={(e) => search(e.target.value)}
-          />
+          <p>
+            {new Date().toLocaleDateString("fr-FR", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              timeZone: zone,
+            })}
+          </p>
+          <h1>
+            {["Aujourd’hui", "Mes tâches", "Mes notes", "Mon espace"][tab]}
+          </h1>
           {space && (
-            <>
-              <h3>
-                {labels[current] && current
-                  ? labels[current]
-                  : "Tous les éléments"}{" "}
-                · {list.length}
-              </h3>
-              <small>
-                Les guides sont consultables et modifiables localement. Aucune
-                instruction ne s’exécute.
-              </small>
-              <div className="actions">
-                {current > 0 && (
-                  <button
-                    onClick={() =>
-                      open(
-                        fresh(
-                          current,
-                          current === 6
-                            ? "---\nname: nouvelle-competence\ndescription: À compléter\n---\n"
-                            : "",
-                        ),
-                      )
-                    }
-                  >
-                    ＋ Créer
-                  </button>
-                )}
-                <button onClick={() => download(undefined, items)}>
-                  Sauvegarde JSON
+            <div className="groups">
+              {labels.map((name, k) => (
+                <button
+                  key={k}
+                  aria-pressed={group === k}
+                  onClick={() => {
+                    select(k);
+                    search("");
+                    report("");
+                  }}
+                >
+                  {k ? name : "Tout"}
                 </button>
-              </div>
+              ))}
+            </div>
+          )}
+          {tab !== 0 && (
+            <>
+              <input
+                className="search"
+                type="search"
+                aria-label="Rechercher"
+                placeholder="Rechercher"
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+              {space && (
+                <>
+                  <h3>
+                    {labels[current] && current
+                      ? labels[current]
+                      : "Tous les éléments"}{" "}
+                    · {list.length}
+                  </h3>
+                  <small>
+                    Les guides sont consultables et modifiables localement.
+                    Aucune instruction ne s’exécute.
+                  </small>
+                  <div className="actions">
+                    {current > 0 && (
+                      <button
+                        onClick={() =>
+                          open(
+                            fresh(
+                              current,
+                              current === 6
+                                ? "---\nname: nouvelle-competence\ndescription: À compléter\n---\n"
+                                : "",
+                            ),
+                          )
+                        }
+                      >
+                        ＋ Créer
+                      </button>
+                    )}
+                    <button onClick={() => download(undefined, items)}>
+                      Sauvegarde JSON
+                    </button>
+                  </div>
+                </>
+              )}
+              {(!space || current > 0) && (
+                <label className="upload">
+                  Importer dans {labels[current]} ou restaurer une sauvegarde
+                  <input
+                    type="file"
+                    multiple
+                    accept=".md,.json,.txt"
+                    onChange={(e) => {
+                      restore(Array.from(e.target.files || []));
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              )}
+              {notice && <div role="status">{notice}</div>}
             </>
           )}
-          {(!space || current > 0) && (
-            <label className="upload">
-              Importer dans {labels[current]} ou restaurer une sauvegarde
-              <input
-                type="file"
-                multiple
-                accept=".md,.json,.txt"
-                onChange={(e) => {
-                  restore(Array.from(e.target.files || []));
-                  e.target.value = "";
+          {!tab && (
+            <section>
+              <div>
+                <span>Progression des tâches</span>
+                <h2>{tasks.length - done} à faire</h2>
+              </div>
+              <b
+                style={{
+                  background:
+                    "conic-gradient(#f3cf9d " +
+                    (100 * done) / (tasks.length || 1) +
+                    "%,#ffffff26 0)",
                 }}
-              />
-            </label>
+              >
+                <em>
+                  {done}/{tasks.length}
+                </em>
+              </b>
+            </section>
           )}
-          {notice && <div role="status">{notice}</div>}
-        </>
-      )}
-      {!tab && (
-        <section>
-          <div>
-            <span>Progression des tâches</span>
-            <h2>{tasks.length - done} à faire</h2>
-          </div>
-          <b
-            style={{
-              background:
-                "conic-gradient(#f3cf9d " +
-                (100 * done) / (tasks.length || 1) +
-                "%,#ffffff26 0)",
-            }}
-          >
-            <em>
-              {done}/{tasks.length}
-            </em>
-          </b>
-        </section>
-      )}
-      {!space && (
-        <div className="actions">
-          {tab !== 2 && <button onClick={() => add(false)}>＋ Tâche</button>}
-          {tab !== 1 && <button onClick={() => add(true)}>＋ Note</button>}
-        </div>
-      )}
-      {!tab && <h3>Tâches en cours</h3>}
-      {error && !edit && <strong role="alert">{error}</strong>}
-      {(!tab ? tasks.length === done : !list.length) && (
-        <article>
-          {tab && (space || query)
-            ? "Aucun résultat."
-            : tab === 2
-              ? "Ajoute ta première note."
-              : tasks.length
-                ? "Tout est terminé."
-                : "Ajoute ta première tâche."}
-        </article>
-      )}
-      {list
-        .filter((i) => tab || !i.done)
-        .map((i) => (
-          <Row key={i.id} item={i} />
-        ))}
-      {!tab && (
-        <>
-          <h3>Notes récentes</h3>
-          {items
-            .filter((i) => i.note)
-            .slice(0, 3)
+          {!space && (
+            <div className="actions">
+              {tab !== 2 && (
+                <button onClick={() => add(false)}>＋ Tâche</button>
+              )}
+              {tab !== 1 && <button onClick={() => add(true)}>＋ Note</button>}
+            </div>
+          )}
+          {!tab && <h3>Tâches en cours</h3>}
+          {error && !edit && <strong role="alert">{error}</strong>}
+          {(!tab ? tasks.length === done : !list.length) && (
+            <article>
+              {tab && (space || query)
+                ? "Aucun résultat."
+                : tab === 2
+                  ? "Ajoute ta première note."
+                  : tasks.length
+                    ? "Tout est terminé."
+                    : "Ajoute ta première tâche."}
+            </article>
+          )}
+          {list
+            .filter((i) => tab || !i.done)
             .map((i) => (
               <Row key={i.id} item={i} />
             ))}
-          {items.length === tasks.length && (
-            <article>Aucune note pour le moment.</article>
+          {!tab && (
+            <>
+              <h3>Notes récentes</h3>
+              {items
+                .filter((i) => i.note)
+                .slice(0, 3)
+                .map((i) => (
+                  <Row key={i.id} item={i} />
+                ))}
+              {items.length === tasks.length && (
+                <article>Aucune note pour le moment.</article>
+              )}
+            </>
           )}
         </>
       )}
       <nav>
-        {["Accueil", "Tâches", "Notes", "Espace"].map((t, k) => (
+        {["Accueil", "Tâches", "Notes", "Espace", "Assistant"].map((t, k) => (
           <button
             key={t}
             aria-pressed={tab === k}
@@ -394,10 +405,10 @@ function App() {
               <label>
                 <input
                   type="checkbox"
-                  checked={!!edit.enabled}
+                  checked={edit.enabled !== false}
                   onChange={(e) => open({ ...edit, enabled: e.target.checked })}
                 />{" "}
-                Disponible pour une utilisation future
+                Disponible pour l’export manuel Codex
               </label>
             )}
             {kind(edit) === 1 && (
