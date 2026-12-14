@@ -1,7 +1,11 @@
+import { Hub, Clock, Icon, useBoard, useWidgets } from "./Cockpit";
+import { Atlas, Guard } from "./Atlas";
+import { blank } from "./orchestration";
 import { Assistant } from "./Assistant";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import "./vision.css";
 
 import {
   catalog,
@@ -39,11 +43,21 @@ function App() {
   const [group, select] = useState(3),
     [query, search] = useState(""),
     [notice, report] = useState("");
+  const [loaded, loadedSet] = useState(false);
   const [stored, set] = useState<Item[]>([]),
     [tab, show] = useState(0),
     [edit, open] = useState<Item>(),
     [error, warn] = useState(""),
     [offline, ready] = useState(false);
+  const { board, error: boardError } = useBoard(tab);
+  const { show: visible, prefs } = useWidgets();
+  function go(k: number) {
+    if (k === 3) select(3);
+    show(k);
+    search("");
+    report("");
+    window.scrollTo(0, 0);
+  }
   const items = stored.map((i) =>
     i.goalId
       ? {
@@ -63,6 +77,7 @@ function App() {
           history: [old.text, ...(old.history || [])].slice(0, 10),
         };
       set(await records(item, remove));
+      loadedSet(true);
       warn("");
       if (item) open(undefined);
     } catch {
@@ -166,10 +181,33 @@ function App() {
   return (
     <>
       <header>
-        ///　Agentic OS{" "}
+        <span className="brand">
+          <i />
+          Agentic OS
+        </span>
+        <Clock />
         <small>{offline ? "Hors ligne disponible" : "Sur cet appareil"}</small>
       </header>
-      {tab === 4 ? (
+      {tab >= 5 ? (
+        <Guard
+          key={tab}
+          fallback={
+            <article>
+              Carte indisponible. Les fiches et journaux restent accessibles
+              dans Espace et Assistant.
+            </article>
+          }
+        >
+          {boardError && <div role="alert">Journaux indisponibles</div>}
+          <Atlas
+            brain={tab === 6}
+            items={all}
+            board={board || blank()}
+            edit={open}
+            go={go}
+          />
+        </Guard>
+      ) : tab === 4 ? (
         <Assistant items={all} />
       ) : (
         <>
@@ -184,6 +222,19 @@ function App() {
           <h1>
             {["Aujourd’hui", "Mes tâches", "Mes notes", "Mon espace"][tab]}
           </h1>
+          {!tab && (
+            <>
+              <Hub
+                items={all}
+                go={go}
+                board={loaded ? board : undefined}
+                error={boardError || !!error}
+                visible={visible}
+                offline={offline}
+              />
+              {prefs}
+            </>
+          )}
           {space && (
             <div className="groups">
               {labels.map((name, k) => (
@@ -263,8 +314,8 @@ function App() {
               {notice && <div role="status">{notice}</div>}
             </>
           )}
-          {!tab && (
-            <section>
+          {!tab && visible(1) && (
+            <section className="progress">
               <div>
                 <span>Progression des tâches</span>
                 <h2>{tasks.length - done} à faire</h2>
@@ -291,25 +342,26 @@ function App() {
               {tab !== 1 && <button onClick={() => add(true)}>＋ Note</button>}
             </div>
           )}
-          {!tab && <h3>Tâches en cours</h3>}
+          {!tab && visible(2) && <h3>Tâches en cours</h3>}
           {error && !edit && <strong role="alert">{error}</strong>}
-          {(!tab ? tasks.length === done : !list.length) && (
-            <article>
-              {tab && (space || query)
-                ? "Aucun résultat."
-                : tab === 2
-                  ? "Ajoute ta première note."
-                  : tasks.length
-                    ? "Tout est terminé."
-                    : "Ajoute ta première tâche."}
-            </article>
-          )}
+          {(tab !== 0 || visible(2)) &&
+            (!tab ? tasks.length === done : !list.length) && (
+              <article>
+                {tab && (space || query)
+                  ? "Aucun résultat."
+                  : tab === 2
+                    ? "Ajoute ta première note."
+                    : tasks.length
+                      ? "Tout est terminé."
+                      : "Ajoute ta première tâche."}
+              </article>
+            )}
           {list
-            .filter((i) => tab || !i.done)
+            .filter((i) => tab || (visible(2) && !i.done))
             .map((i) => (
               <Row key={i.id} item={i} />
             ))}
-          {!tab && (
+          {!tab && visible(3) && (
             <>
               <h3>Notes récentes</h3>
               {items
@@ -329,7 +381,7 @@ function App() {
         {["Accueil", "Tâches", "Notes", "Espace", "Assistant"].map((t, k) => (
           <button
             key={t}
-            aria-pressed={tab === k}
+            aria-pressed={tab === k || (k === 3 && tab >= 5)}
             onClick={() => {
               show(k);
               search("");
@@ -337,6 +389,7 @@ function App() {
               window.scrollTo(0, 0);
             }}
           >
+            <Icon n={k} />
             {t}
           </button>
         ))}

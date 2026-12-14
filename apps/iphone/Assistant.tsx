@@ -1,3 +1,4 @@
+import { AssistantCore, activity } from "./Cockpit";
 import { useEffect, useState } from "react";
 import { fold, kind, title, type Item } from "./core";
 import {
@@ -18,7 +19,6 @@ import {
   type Job,
 } from "./orchestration";
 import { transaction } from "./missionStore";
-import { disconnected } from "./adapters";
 
 function sendFile(data: unknown, name: string) {
   const a = document.createElement("a");
@@ -30,6 +30,7 @@ function sendFile(data: unknown, name: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
 export function Assistant({ items }: { items: Item[] }) {
+  const [phase, signal] = useState("");
   const [line, type] = useState("");
   const [board, set] = useState<Board>(),
     [message, say] = useState(""),
@@ -42,7 +43,10 @@ export function Assistant({ items }: { items: Item[] }) {
   useEffect(() => {
     transaction()
       .then(set)
-      .catch((e) => say(e.message));
+      .catch((e) => {
+        signal("Erreur");
+        say(e.message);
+      });
   }, []);
   function prepare() {
     const [word, ...args] = line.trim().split(/\s+/);
@@ -74,14 +78,26 @@ export function Assistant({ items }: { items: Item[] }) {
   const manual = flow === "codex";
   const target = manual ? agent : flows[flow].agent;
   const jobs = board?.jobs || [];
-  async function update(fn: (b: Board) => void, after?: () => void) {
+  async function update(
+    fn: (b: Board) => void,
+    after?: () => void,
+    operation = "Analyse",
+  ) {
     if (busy || !board) return;
     lock(true);
+    signal(operation);
     say("");
     try {
-      set(await transaction(board.revision, fn));
+      const next = await transaction(board.revision, fn);
+      set(next);
+      signal(
+        operation === "Exécution" && activity(next) === "Veille"
+          ? "Réponse"
+          : "",
+      );
       after?.();
     } catch (e) {
+      signal("Erreur");
       say((e as Error).message);
     } finally {
       lock(false);
@@ -151,6 +167,7 @@ export function Assistant({ items }: { items: Item[] }) {
         () => say(issue),
       );
     } catch (e) {
+      signal("Erreur");
       say((e as Error).message);
     }
   }
@@ -180,12 +197,7 @@ export function Assistant({ items }: { items: Item[] }) {
   return (
     <div className="assistant">
       <h1>Assistant</h1>
-      <section>
-        <div>
-          Mode local · 0 €<br />
-          <span>{disconnected.name} · Aucun appel API</span>
-        </div>
-      </section>
+      <AssistantCore state={phase || activity(board)} />
       <p>Damien / CEO Agent</p>
       <small>
         Profils séquentiels sur cet appareil. Les rapports restent enregistrés
@@ -386,6 +398,7 @@ export function Assistant({ items }: { items: Item[] }) {
                 n = runQueue(b, items);
               },
               () => say(n + " mission(s) traitée(s)."),
+              "Exécution",
             );
           }}
         >
