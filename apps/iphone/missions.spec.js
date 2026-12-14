@@ -59,13 +59,11 @@ test("Passerelle manuelle, contrôle du ticket et validation humaine", async ({
     evidence: "preuve de test",
   };
   const upload = (data) =>
-    page
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: "retour.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(data)),
-      });
+    page.locator("input[type=file]").setInputFiles({
+      name: "retour.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
   await upload({ ...result, ticket: "invalide" });
   await expect(page.getByRole("status")).toContainText("invalides");
   await upload(result);
@@ -131,4 +129,36 @@ test("Commandes explicites et absence de moteur IA", async ({ page }) => {
       page.locator(".mission").first().locator("pre").last(),
     ).toContainText(result);
   }
+});
+test("Le CEO limite le briefing à trois priorités et isole les blocages", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByText("Tâches", { exact: true }).click();
+  page.once("dialog", (d) => d.accept());
+  await page.locator("input[type=file]").setInputFiles(
+    ["P3", "P2", "P1", "P0", "P0"].map((priority, index) => ({
+      name: "action-" + index + ".md",
+      mimeType: "text/markdown",
+      buffer: Buffer.from(
+        "---\ntitle: Action " +
+          index +
+          "\npriority: " +
+          priority +
+          "\nstatus: " +
+          (index === 4 ? "b" : "n") +
+          "\n---\n",
+      ),
+    })),
+  );
+  await expect(page.locator(".entry")).toHaveCount(5);
+  await page.getByText("Assistant", { exact: true }).click();
+  await click(page, "Planifier");
+  await click(page, "Autoriser");
+  await click(page, "Exécuter la file");
+  const output = page.locator(".mission pre");
+  await expect(output).toContainText(
+    /Action 3[\s\S]*Action 2[\s\S]*Action 1[\s\S]*Blocages · 1[\s\S]*Action 4/,
+  );
+  await expect(output).not.toContainText("Action 0");
 });

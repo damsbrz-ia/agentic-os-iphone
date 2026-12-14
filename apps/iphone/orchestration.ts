@@ -194,7 +194,10 @@ function calculate(j: Job, rows: Item[], today: string) {
       return [
         "Priorités du " + today,
         ...top.map(task),
-        active.length + " ouvertes, dont " + blocked.length + " bloquées.",
+        "Tâches ouvertes · " +
+          active.length +
+          " — Blocages · " +
+          blocked.length,
         ...blocked.slice(0, 3).map(task),
       ];
     }
