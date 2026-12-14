@@ -8,6 +8,66 @@ Depuis apps/iphone avec Node 24, lancer npm ci puis npm run build, npx playwrigh
 
 ## Mise en ligne après autorisation
 
-Dans Cloudflare Pages, utiliser la branche de la PR pour une prévisualisation ou main après fusion. Définir apps/iphone comme racine, npm run build comme commande, dist comme sortie et NODE_VERSION à 24. Publier exclusivement dist sur une origine HTTPS dédiée. Le code est public. Configurer un contrôle d’accès avant publication si l’interface doit être privée.
+Utiliser les paramètres Workers indiqués dans la section du 15 décembre ci-dessous. Conserver la même origine HTTPS pour retrouver les données du navigateur.
 
 Sur iPhone, ouvrir l’URL HTTPS dans Safari, choisir Partager puis Sur l’écran d’accueil et Ajouter. Lancer depuis l’icône, attendre « Hors ligne disponible », créer une note et cocher une tâche. Fermer puis rouvrir en mode avion et vérifier les deux onglets. Utiliser l’application installée pour les données réelles, car Safari et l’application peuvent avoir des stockages distincts.
+
+# Phase 2 · Espace local · 15 décembre 2026
+
+Base main d23a853, après fusion de la première PR. Les deux tests de phase 1 passent avant modification. La base agentic-local et la collection items conservent leur version. Les données existantes sont lues sans conversion destructive, sur la même origine et dans le même profil.
+
+## Utilisation
+
+Dans **Espace**, choisir une rubrique puis **＋ Créer**, ou utiliser le sélecteur de fichiers de cette rubrique. **Tout** recherche dans les différentes rubriques, sans tenir compte des accents ou des majuscules. Ouvrir un élément pour le modifier, l’exporter ou consulter ses versions textuelles précédentes (dix maximum).
+
+| Source | Rubrique et comportement |
+| --- | --- |
+| Knowledge | Notes Markdown, étiquettes et recherche |
+| Tasks | Tâches classées par priorité P0 à P3 puis échéance, états n/s/b/d, catégorie, contexte et objectif |
+| GOALS.md | Objectifs personnels avec lien par identifiant depuis les tâches. Le modèle original figure dans Instructions. |
+| BACKLOG.md | Idées transformables en tâches après enregistrement. Le texte complet est conservé dans le contexte. |
+| Workflows | 11 procédures originales et création de guides personnels |
+| .agents/skills | 47 compétences canoniques, édition du SKILL.md et indicateur local de disponibilité |
+| Evals | Guide, cas de mémoire, routage et comportement. Création de comptes rendus et lecture de cas JSON. |
+| AGENTS.md et CODEX.md | Instructions et références originales, consultables hors ligne |
+
+La liste explicite de catalog.ts limite les sources embarquées aux documents publics sélectionnés. Les corrections locales remplacent leur affichage sur cet appareil. Réinitialiser une ressource supprime sa copie locale. Aucun fichier personnel n’est envoyé au dépôt. Les instructions, compétences et procédures sont des documents, sans exécution automatique.
+
+## Transfert et limites
+
+- **Sauvegarde JSON** exporte tous les éléments locaux, modifications et historiques. Le catalogue inchangé reste fourni par l’application. Conserver cette copie non chiffrée dans un emplacement privé.
+- Restaurer le fichier JSON depuis une rubrique. La fusion ajoute les identifiants absents après confirmation et conserve les versions déjà présentes. Pour retrouver exactement un instantané, utiliser un profil vierge.
+- L’import Markdown crée une fiche par fichier dans la rubrique choisie. Pour les tâches, le frontmatter YAML fournit le titre et les métadonnées. Les fichiers GOALS et BACKLOG multiligne restent des documents entiers. Les exports unitaires servent à l’échange de contenu. Utiliser le JSON pour conserver tous les liens et réglages.
+- Pour une sauvegarde après mise à jour, fermer puis rouvrir l’application en ligne afin que la nouvelle version du service worker prenne le relais. Tester ensuite hors connexion depuis l’icône.
+
+## Vérification
+
+Depuis apps/iphone, npm ci, npm run build et npm test avec Chromium. Huit scénarios couvrent le parcours initial, l’affichage compact, le catalogue, la conversion d’idée, le transfert Markdown/YAML et JSON, le refus atomique des lots invalides, les anciennes données, les liens d’objectifs et les opérations dans chaque rubrique. Les validateurs Python du dépôt confirment 47 compétences et 3 fichiers de cas comportementaux. La vérification physique sur iPhone et le déploiement HTTPS restent à faire.
+
+## 15 décembre 2026 · Correctif Workers Static Assets
+
+Le contrôle GitHub Workers Builds de 419d2f0 a échoué. Son résumé public ne contient pas les journaux de compilation. Localement, npm ci et npm run build réussissaient sur ce commit. Wrangler en mode dry-run signalait l’absence d’un point d’entrée ou d’un dossier d’assets avec la configuration Pages. Le fichier wrangler.toml déclare désormais [assets], le dossier ./dist et le repli SPA. Le service worker du navigateur reste indépendant du déploiement Cloudflare.
+
+### Paramètres Workers Builds à vérifier dans le tableau de bord
+
+| Champ | Valeur |
+| --- | --- |
+| Worker existant | agentic-os-iphone |
+| Répertoire racine | apps/iphone |
+| Node | 24.24.0 dans .node-version, même valeur pour NODE_VERSION si définie |
+| Dépendances | npm ci avec les dépendances de développement, Wrangler 4.173.1 verrouillé |
+| Compilation | npm run build |
+| Version de prévisualisation hors production | npx wrangler preview |
+| Déploiement de production après validation uniquement | npx wrangler deploy |
+
+Garder le dépôt complet accessible au build pour les imports du catalogue. Ne pas sélectionner dist comme racine. Seuls ses fichiers sont servis. Aucun script serveur, stockage distant ou abonnement supplémentaire requis.
+
+### Contrôles
+
+Dans apps/iphone, exécuter npm ci puis npm run build et npm run check:worker. Après installation de Chromium pour Playwright, lancer npm test puis TEST_WORKER=1 npm test -- --workers=1. Les neuf scénarios passent sous Workers local avec Node 24.24.0 et Chromium. Le conteneur de test a nécessité de limiter la détection des interfaces réseau à la boucle locale via un préchargement Node temporaire, hors dépôt. Le nouveau test compare les ressources servies à dist, vérifie le repli HTML, les en-têtes CSP et le cache de sw.js. Aucun changement de schéma IndexedDB ni de logique applicative. Une URL de prévisualisation distincte dispose de sa propre base locale.
+
+Le contrôle Workers Builds du nouveau commit doit être vert avant toute fusion ou phase 3. La validation locale seule ne confirme pas le déploiement distant.
+
+### Diagnostic du contrôle Cloudflare sur 4866504
+
+Le journal privé confirme la racine /apps/iphone, Node 24.24.0, la réussite de npm run build et l’échec de npx wrangler preview avec Wrangler 4.173.1. La commande exige un bloc [previews] même vide. Ce bloc est ajouté sans modifier les assets ni la production. La validation distante se lit dans le contrôle Workers Builds du dernier commit de la PR nº 2.

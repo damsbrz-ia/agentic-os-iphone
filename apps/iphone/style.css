@@ -172,3 +172,58 @@ textarea {
     transform: scale(0.97);
   }
 }
+.groups {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.groups button,
+nav button {
+  font-size: clamp(11px, 3vw, 15px);
+  padding: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.groups button[aria-pressed="true"] {
+  background: #581525;
+  color: white;
+}
+label {
+  display: block;
+  font-size: 14px;
+  margin: 10px 0;
+}
+input:not([type="checkbox"]),
+select {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  height: 46px;
+  background: #fffdf9;
+  border: 1px solid #ceb8b9;
+  color: #581525;
+  font: 16px system-ui;
+  border-radius: 12px;
+  padding: 8px;
+  margin: 5px 0;
+}
+.entry small {
+  display: block;
+  margin-top: 4px;
+}
+.upload {
+  padding: 9px 0;
+  color: #581525;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+nav {
+  gap: 2px;
+}
+dialog button {
+  padding: 5px;
+}
