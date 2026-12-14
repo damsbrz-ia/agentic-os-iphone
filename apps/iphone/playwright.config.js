@@ -6,5 +6,10 @@ export default {
       ? { executablePath: process.env.CHROMIUM }
       : {},
   },
-  webServer: { command: "npx vite preview --host 127.0.0.1", port: 4173 },
+  webServer: {
+    command: process.env.TEST_WORKER
+      ? "npm run preview:worker -- --ip 127.0.0.1 --port 4173"
+      : "npx vite preview --host 127.0.0.1",
+    port: 4173,
+  },
 };
