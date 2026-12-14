@@ -80,3 +80,13 @@ La prévisualisation Workers de la phase 2 a réussi sur a0e8a4f. La phase 3 par
 - Cinq workflows déterministes. Passerelle Codex manuelle avec un guide original ou personnalisé, contrôle de ticket et validation explicite des preuves. Adaptateur IA non connecté.
 - État des missions isolé dans IndexedDB. Aucun changement de schéma pour les notes, tâches ou données existantes. Aucun service externe activé.
 - Compilation TypeScript/Vite, contrôle Wrangler et 16 scénarios Playwright réussis avec Chromium et Workers local. Même limitation de détection réseau du conteneur que pour le correctif précédent. Les validateurs Python confirment 47 compétences et 3 fichiers de cas. Les tests de transfert portent sur le format et les contrôles d’import, sans appel à un modèle. Safari sur iPhone physique reste à tester.
+
+## Phase 4 · 15 décembre 2026
+
+Branche feat/iphone-visuals, créée depuis main après fusion de la phase 3, commit 320f673. [Guide des cartes et du tableau de bord](PHASE_4.md).
+
+- Accueil crème et bordeaux, mode sombre automatique, personnalisation des widgets, noyau animé lié à la file et aux opérations réelles. Indicateur sonore facultatif, sans enregistrement.
+- Mission Control représente profils, missions, dépendances, statuts et journaux. La relecture d’une affectation utilise le journal existant. Galaxie des fiches et du catalogue, cinq dispositions, recherche, filtres et ouverture de la fiche source.
+- WebGL à la demande, mode SVG 2D et secours en cas d’erreur. Conservation des bases locales et du mécanisme de prévisualisation Workers.
+- Compilation et contrôle de déploiement à blanc réussis. 23 tests sous Workers local et Chromium, dont les régressions des phases précédentes, plus un test unitaire de projection. Refus du micro, initialisation WebGL impossible, perte de contexte avec rétablissement, sélection, journal, filtres, mode sombre et mouvement réduit couverts. Formats tactiles simulés de 402 × 874 et 440 × 956 pixels CSS, densité 3. WebGL logiciel pour les tests. Même adaptation temporaire de détection réseau que pour la phase 2. Validation des 47 compétences et des 3 fichiers d’évaluation réussie.
+- Reste à vérifier sur appareil physique sous Safari, notamment le son réel, la consommation énergétique et le comportement de la PWA installée.
