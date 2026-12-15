@@ -1,0 +1,106 @@
+.personal fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.personal article,
+.personal details,
+.sheet {
+  display: block;
+  background: var(--card);
+  border-radius: 18px;
+  padding: 14px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+  box-shadow: var(--shadow);
+}
+.personal button,
+.launcher {
+  padding: 10px 12px;
+  margin: 4px 4px 4px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.personal h2 {
+  margin: 22px 0 12px;
+  font-size: 30px;
+}
+.personal label {
+  display: block;
+  font-weight: 550;
+}
+.personal small {
+  display: block;
+  margin: 10px 0;
+  line-height: 1.55;
+}
+.personal summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.personal textarea {
+  margin: 8px 0;
+  min-height: 75px;
+}
+.personal [role] {
+  margin: 12px 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.personal [role="alert"] {
+  border-left: 4px solid #c65a43;
+}
+.personal pre {
+  max-height: 300px;
+  overflow: auto;
+  font: 14px/1.5 system-ui;
+}
+.appGrid,
+.days {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.appGrid button,
+.days button {
+  margin: 0;
+}
+.appGrid button[aria-pressed="true"],
+.days button[aria-pressed="true"],
+.launcher,
+.personal .sheet > button {
+  color: #fffaf0;
+  background: #681934;
+}
+.days {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  gap: 3px;
+}
+.days button {
+  padding: 0;
+  min-height: 40px;
+  border-radius: 12px;
+}
+.days .marked {
+  box-shadow: inset 0 -4px #d6956d;
+}
+.change {
+  padding: 10px 0;
+  border-bottom: 1px solid #ad827857;
+}
+.launcher {
+  width: 100%;
+  margin: 12px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 17px;
+}
+.launcher span {
+  font-size: 12px;
+  font-weight: 400;
+}

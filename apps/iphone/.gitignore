@@ -5,3 +5,19 @@ playwright-report/
 !package-lock.json
 
 .wrangler/
+# Les imports et sauvegardes personnels ne sont jamais des ressources de l’application.
+private/
+imports/
+*.ics
+*.pdf
+*.zip
+*.docx
+*.xlsx
+*.jpg
+*.jpeg
+*.heic
+*.webp
+*.png
+!public/180.png
+!public/192.png
+!public/512.png

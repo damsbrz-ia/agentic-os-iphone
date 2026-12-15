@@ -1,3 +1,7 @@
+import { lazy, Suspense } from "react";
+const PersonalApps = lazy(() =>
+  import("./Personal").then((m) => ({ default: m.PersonalApps })),
+);
 import { Hub, Clock, Icon, useBoard, useWidgets } from "./Cockpit";
 import { Atlas, Guard } from "./Atlas";
 import { blank } from "./orchestration";
@@ -188,7 +192,19 @@ function App() {
         <Clock />
         <small>{offline ? "Hors ligne disponible" : "Sur cet appareil"}</small>
       </header>
-      {tab >= 5 ? (
+      {tab >= 7 ? (
+        <Guard
+          fallback={
+            <article>
+              Application indisponible. Reviens à l’accueil et recharge.
+            </article>
+          }
+        >
+          <Suspense fallback={<p>Ouverture…</p>}>
+            <PersonalApps items={items} edit={open} first={tab - 7} />
+          </Suspense>
+        </Guard>
+      ) : tab >= 5 ? (
         <Guard
           key={tab}
           fallback={
@@ -224,6 +240,9 @@ function App() {
           </h1>
           {!tab && (
             <>
+              <button className="launcher" onClick={() => go(7)}>
+                Applications<span>Planning · Agenda · Documents ↗</span>
+              </button>
               <Hub
                 items={all}
                 go={go}

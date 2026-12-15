@@ -90,3 +90,12 @@ Branche feat/iphone-visuals, créée depuis main après fusion de la phase 3, co
 - WebGL à la demande, mode SVG 2D et secours en cas d’erreur. Conservation des bases locales et du mécanisme de prévisualisation Workers.
 - Compilation et contrôle de déploiement à blanc réussis. 23 tests sous Workers local et Chromium, dont les régressions des phases précédentes, plus un test unitaire de projection. Refus du micro, initialisation WebGL impossible, perte de contexte avec rétablissement, sélection, journal, filtres, mode sombre et mouvement réduit couverts. Formats tactiles simulés de 402 × 874 et 440 × 956 pixels CSS, densité 3. WebGL logiciel pour les tests. Même adaptation temporaire de détection réseau que pour la phase 2. Validation des 47 compétences et des 3 fichiers d’évaluation réussie.
 - Reste à vérifier sur appareil physique sous Safari, notamment le son réel, la consommation énergétique et le comportement de la PWA installée.
+
+## Phase 5 — Applications personnelles · 15 décembre 2026
+
+Branche feat/iphone-personal issue de main (df131ab). [Guide d’utilisation et limites](PHASE_5.md).
+
+- Planning PDF et image avec OCR local, sélection d’une ligne, comparaison, validation et historique. Calendrier mensuel, activités et export ICS en heure de Paris.
+- Documents, projets liés aux objectifs, préparation des communications, recherche locale et échanges ZIP avec Obsidian.
+- Stockage IndexedDB séparé pour les données privées. Les tests utilisent uniquement des exemples fictifs.
+- Compilation et essai Wrangler sans publication. Couverture Playwright des huit applications, des refus de validation, du traitement hors ligne et des services de nuit. Import Apple et performances sur iPhone physique à vérifier.
