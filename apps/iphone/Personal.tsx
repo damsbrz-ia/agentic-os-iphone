@@ -421,10 +421,31 @@ function Vault({ data, save, items, edit }: More) {
       const entries = archive(new Uint8Array(await file.arrayBuffer()));
       const docs = [...data.docs];
       let count = 0;
-      for (const [name, bytes] of Object.entries(entries)) {
+      let conflicts = 0;
+      for (const [path, bytes] of Object.entries(entries)) {
+        let name = path;
         if (!/\.(md|jpe?g|png|pdf|webp)$/i.test(name)) continue;
-        if (docs.some((d) => d.group === "Obsidian" && d.name === name))
-          continue;
+        const previous = docs.find(
+          (d) => d.group === "Obsidian" && d.name === name,
+        );
+        if (previous) {
+          const old =
+            previous.file && new Uint8Array(await previous.file.arrayBuffer());
+          if (
+            old &&
+            old.length === bytes.length &&
+            bytes.every((b, i) => b === old[i])
+          )
+            continue;
+          conflicts++;
+          let index = 1;
+          do {
+            name = path.replace(/(\.[^.]+)$/, " (conflit " + index++ + ")$1");
+          } while (
+            Object.hasOwn(entries, name) ||
+            docs.some((d) => d.group === "Obsidian" && d.name === name)
+          );
+        }
         const text = /\.md$/i.test(name) ? new TextDecoder().decode(bytes) : "";
         docs.push({
           id: ident(),
@@ -435,20 +456,19 @@ function Vault({ data, save, items, edit }: More) {
         });
         count++;
       }
+      if (!count) return say("Aucun nouveau fichier compatible.");
       if (
-        count &&
-        confirm(
+        !confirm(
           "Importer " +
             count +
-            " fichier(s) locaux sans écraser les chemins existants ?",
+            " fichier(s) dont " +
+            conflicts +
+            " conflit(s) conservés sous un autre nom ?",
         )
       )
-        await save({ docs });
-      say(
-        count
-          ? count + " nouveaux fichiers détectés. Les conflits sont ignorés."
-          : "Aucun nouveau fichier compatible.",
-      );
+        return say("Import annulé.");
+      if (await save({ docs }))
+        say(count + " fichier(s) importé(s) · " + conflicts + " conflit(s).");
     } catch (e) {
       say((e as Error).message);
     }
@@ -458,7 +478,7 @@ function Vault({ data, save, items, edit }: More) {
       const files = items
         .filter((i) => kind(i) === 2)
         .map((i) => ({
-          name: "Agentic/" + i.id + ".md",
+          name: "Agentic/" + encodeURIComponent(i.id) + ".md",
           data: bytesOf(
             i.tags
               ? "---\ntags: " +
@@ -468,11 +488,21 @@ function Vault({ data, save, items, edit }: More) {
               : markdown(i),
           ),
         }));
-      for (const d of data.docs.filter((d) => d.group === "Obsidian" && d.file))
-        files.push({
-          name: d.name,
-          data: new Uint8Array(await d.file!.arrayBuffer()),
-        });
+      for (const d of data.docs.filter(
+        (d) => d.group === "Obsidian" && d.file,
+      )) {
+        const content = new Uint8Array(await d.file!.arrayBuffer());
+        const current = files.find((f) => f.name === d.name);
+        if (current) {
+          if (
+            current.data.length === content.length &&
+            content.every((b, i) => b === current.data[i])
+          )
+            continue;
+          current.name = "Agentic/" + crypto.randomUUID() + ".md";
+        }
+        files.push({ name: d.name, data: content });
+      }
       if (!files.length) throw Error("Aucune note à exporter.");
       fileOut("coffre.zip", vault(files), "application/zip");
     } catch (e) {

@@ -174,7 +174,11 @@ export function permission(j: Job, grant: boolean) {
     "En attente",
   );
 }
-function calculate(j: Job, rows: Item[], today: string) {
+export function calculate(
+  j: Pick<Job, "flow" | "request">,
+  rows: Item[],
+  today: string,
+) {
   const order = (a: Item, b: Item) =>
     (a.due || "z").localeCompare(b.due || "z");
   const active = rows.filter((i) => !i.done);
