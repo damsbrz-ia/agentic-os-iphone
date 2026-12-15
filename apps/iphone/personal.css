@@ -104,3 +104,14 @@
   font-size: 12px;
   font-weight: 400;
 }
+.connections {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  padding: 14px;
+}
+.connections span {
+  font-size: 12px;
+}

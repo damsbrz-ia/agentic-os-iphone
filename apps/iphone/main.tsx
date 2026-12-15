@@ -1,3 +1,4 @@
+const Integrations = lazy(() => import("./Integrations"));
 import { lazy, Suspense } from "react";
 const PersonalApps = lazy(() =>
   import("./Personal").then((m) => ({ default: m.PersonalApps })),
@@ -49,7 +50,13 @@ function App() {
     [notice, report] = useState("");
   const [loaded, loadedSet] = useState(false);
   const [stored, set] = useState<Item[]>([]),
-    [tab, show] = useState(0),
+    [tab, show] = useState(
+      location.hash === "#assistant"
+        ? 4
+        : location.hash === "#briefing"
+          ? 15
+          : 0,
+    ),
     [edit, open] = useState<Item>(),
     [error, warn] = useState(""),
     [offline, ready] = useState(false);
@@ -90,6 +97,11 @@ function App() {
   }
   useEffect(() => {
     save();
+    const jump = () => {
+      if (location.hash === "#assistant") go(4);
+      if (location.hash === "#briefing") go(15);
+    };
+    window.addEventListener("hashchange", jump);
     if ("serviceWorker" in navigator)
       navigator.serviceWorker
         .register("/sw.js")
@@ -104,6 +116,7 @@ function App() {
             );
         })
         .catch(() => ready(false));
+    return () => window.removeEventListener("hashchange", jump);
   }, []);
 
   const space = tab === 3;
@@ -201,7 +214,11 @@ function App() {
           }
         >
           <Suspense fallback={<p>Ouverture…</p>}>
-            <PersonalApps items={items} edit={open} first={tab - 7} />
+            {tab === 15 ? (
+              <Integrations items={items} go={go} edit={open} />
+            ) : (
+              <PersonalApps items={items} edit={open} first={tab - 7} />
+            )}
           </Suspense>
         </Guard>
       ) : tab >= 5 ? (
@@ -242,6 +259,9 @@ function App() {
             <>
               <button className="launcher" onClick={() => go(7)}>
                 Applications<span>Planning · Agenda · Documents ↗</span>
+              </button>
+              <button className="connections" onClick={() => go(15)}>
+                Intégrations<span>MCP · Raccourcis · OpenAI ↗</span>
               </button>
               <Hub
                 items={all}

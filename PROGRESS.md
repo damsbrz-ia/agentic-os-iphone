@@ -99,3 +99,12 @@ Branche feat/iphone-personal issue de main (df131ab). [Guide d’utilisation et 
 - Documents, projets liés aux objectifs, préparation des communications, recherche locale et échanges ZIP avec Obsidian.
 - Stockage IndexedDB séparé pour les données privées. Les tests utilisent uniquement des exemples fictifs.
 - Compilation et essai Wrangler sans publication. Couverture Playwright des huit applications, des refus de validation, du traitement hors ligne et des services de nuit. Import Apple et performances sur iPhone physique à vérifier.
+
+## Phase 6 — Intégrations · 15 décembre 2026
+
+Branche feat/iphone-integrations depuis main (ff65cc3). [Guide iPhone](PHASE_6.md) inclus dans l’écran Intégrations et disponible hors ligne après chargement.
+
+- Briefing local au premier plan, liens pour Siri et Raccourcis, transfert explicite vers Obsidian, conservation des conflits ZIP. Aucun déclencheur en arrière-plan dans la PWA.
+- Catalogue MCP distant en lecture seule. Profils sur l’appareil, test manuel sans cookies, sans secret et sans exécution d’outil. La politique réseau autorise les connexions HTTPS des profils configurables. Les processus stdio d’origine restent désactivés.
+- OpenAI via le modèle Extension de Raccourcis si disponible, échange Codex manuel et lecture de fichiers Responses. Aucun relais payant ni connexion automatique.
+- Vérification sous Chromium sur Workers local. Les échanges MCP sont interceptés par Playwright et les fichiers sont fictifs. Lancement iOS, fournisseur MCP réel et compte OpenAI non testés.
