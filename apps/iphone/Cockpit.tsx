@@ -1,3 +1,5 @@
+import { localData } from "./privateStore";
+import { today } from "./schedule";
 import { disconnected } from "./adapters";
 import { useEffect, useRef, useState } from "react";
 import { agents, manager, finished, flows, type Board } from "./orchestration";
@@ -299,6 +301,16 @@ export function Hub({
   visible: (n: number) => boolean;
   offline: boolean;
 }) {
+  const [shift, setShift] = useState("");
+  useEffect(() => {
+    localData("shifts")
+      .then((rows) => {
+        const day = today();
+        const next = rows.find((r) => r.day >= day && r.time !== "repos");
+        if (next) setShift(next.day + " · " + next.time);
+      })
+      .catch(() => setShift("Planning indisponible"));
+  }, []);
   const active = board?.jobs.filter((j) => !finished(j)) || [];
   const tasks = items
     .filter((i) => kind(i) === 1 && !i.done && i.due)
@@ -317,7 +329,8 @@ export function Hub({
       ![a, manager(a), "CEO Agent"].some((n) => board?.disabled.includes(n)),
   );
   const values = [
-    tasks[0] ? tasks[0].due + " · " + tasks[0].text : "Aucune échéance",
+    shift ||
+      (tasks[0] ? tasks[0].due + " · " + tasks[0].text : "Aucune échéance"),
     goals[0]?.text || "Aucun objectif",
     active.length ? active.length + " à suivre" : "File vide",
     available.length + " / " + agents.length + " profils actifs",
@@ -350,7 +363,7 @@ export function Hub({
         {values.map(
           (v, k) =>
             visible(k + 4) && (
-              <button key={k} onClick={() => go([1, 3, 5, 5, 4, 5, 4][k])}>
+              <button key={k} onClick={() => go([8, 11, 5, 5, 4, 5, 4][k])}>
                 <small>{widgets[k + 4]}</small>
                 <span>{[2, 3, 5].includes(k) && !board ? "—" : v}</span>
               </button>
