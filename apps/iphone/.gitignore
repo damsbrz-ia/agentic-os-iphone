@@ -21,3 +21,4 @@ imports/
 !public/180.png
 !public/192.png
 !public/512.png
+*.aos

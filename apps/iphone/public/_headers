@@ -1,6 +1,9 @@
 /*
   Content-Security-Policy: default-src 'self'; connect-src 'self' https:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'
   Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), geolocation=(), payment=(), microphone=(self)
   X-Content-Type-Options: nosniff
 /sw.js
+  Cache-Control: no-cache
+/index.html
   Cache-Control: no-cache

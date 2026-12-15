@@ -115,3 +115,14 @@
 .connections span {
   font-size: 12px;
 }
+.backup {
+  background: var(--card);
+  padding: 14px;
+  border-radius: 18px;
+  margin-block: 12px;
+}
+.backup input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}

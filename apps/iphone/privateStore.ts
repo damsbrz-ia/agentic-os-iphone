@@ -32,11 +32,33 @@ const initial: Personal = {
   wake: 90,
   sleep: 7,
 };
+// WebKit can reject File objects in private IndexedDB. Convert before the transaction.
+type SavedDoc = Omit<Entry, "file"> & {
+  file?: File | { bytes: ArrayBuffer; name: string; type: string };
+};
+async function persist({ file, ...doc }: Entry): Promise<SavedDoc> {
+  if (!file) return doc;
+  return {
+    ...doc,
+    file: { bytes: await file.arrayBuffer(), name: file.name, type: file.type },
+  };
+}
+function hydrate({ file, ...doc }: SavedDoc): Entry {
+  if (!file || file instanceof File) return { ...doc, file };
+  return {
+    ...doc,
+    file: new File([file.bytes], file.name, { type: file.type }),
+  };
+}
 export function localData(data?: Personal): Promise<Personal>;
 export function localData(data: "shifts"): Promise<Shift[]>;
-export function localData(
+export async function localData(
   data?: Personal | "shifts",
 ): Promise<Personal | Shift[]> {
+  const docs =
+    data && data !== "shifts"
+      ? await Promise.all(data.docs.map(persist))
+      : undefined;
   return new Promise((resolve, reject) => {
     const req = indexedDB.open("agentic-private", 1);
     req.onupgradeneeded = () => req.result.createObjectStore("local");
@@ -53,6 +75,8 @@ export function localData(
       read.onsuccess = () => {
         if (data === "shifts") return;
         value = read.result ?? initial;
+        if (!data && read.result)
+          value = { ...value, docs: value.docs.map(hydrate) };
         if (data) {
           if (data.rev !== value.rev) {
             reject(
@@ -62,7 +86,7 @@ export function localData(
             return;
           }
           value = { ...data, rev: data.rev + 1 };
-          store.put(value, "state");
+          store.put({ ...value, docs }, "state");
           store.put(value.versions[0]?.rows || [], "shifts");
         }
       };

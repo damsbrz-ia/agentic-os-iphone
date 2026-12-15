@@ -1,4 +1,4 @@
-import { fold, kind, type Item } from "./core";
+import { fold, kind, type Item } from "./item";
 
 export const teams: Record<string, string[]> = {
   Personnel: ["Calendrier", "Achats", "Gestion des dépenses"],
@@ -322,6 +322,7 @@ export function packet(b: Board, j: Job, skill: Item) {
     j.flow !== "codex" ||
     j.status !== "Planifiée" ||
     j.tries >= 3 ||
+    skill.enabled === false ||
     skill.id !== j.skill ||
     kind(skill) !== 6
   )

@@ -1,3 +1,4 @@
+const Backup = lazy(() => import("./Backup"));
 const Integrations = lazy(() => import("./Integrations"));
 import { lazy, Suspense } from "react";
 const PersonalApps = lazy(() =>
@@ -10,6 +11,7 @@ import { Assistant } from "./Assistant";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import "./personal.css";
 import "./vision.css";
 
 import {
@@ -31,14 +33,29 @@ const db = new Promise<IDBDatabase>((resolve, reject) => {
   req.onsuccess = () => resolve(req.result);
   req.onerror = () => reject(req.error);
 });
-async function records(item?: Item | Item[], remove = false) {
+async function records(item?: Item | Item[], remove = false, expected?: Item) {
   const database = await db;
   return new Promise<Item[]>((resolve, reject) => {
     const tx = database.transaction("items", item ? "readwrite" : "readonly");
     const store = tx.objectStore("items");
     if (Array.isArray(item)) item.forEach((i) => store.add(i));
-    else if (item) remove ? store.delete(item.id) : store.put(item);
-    const all = store.getAll();
+    let all: IDBRequest<Item[]>;
+    if (item && !Array.isArray(item)) {
+      const read = store.get(item.id);
+      read.onsuccess = () => {
+        if (JSON.stringify(read.result) !== JSON.stringify(expected)) {
+          reject(
+            Error(
+              "Conflit entre onglets. Copie tes modifications puis recharge la page.",
+            ),
+          );
+          tx.abort();
+          return;
+        }
+        remove ? store.delete(item.id) : store.put(item);
+        all = store.getAll();
+      };
+    } else all = store.getAll();
     tx.oncomplete = () =>
       resolve(all.result.sort((a, b) => b.date.localeCompare(a.date)));
     tx.onabort = () => reject(tx.error);
@@ -48,6 +65,7 @@ function App() {
   const [group, select] = useState(3),
     [query, search] = useState(""),
     [notice, report] = useState("");
+  const [updateReady, notify] = useState(false);
   const [loaded, loadedSet] = useState(false);
   const [stored, set] = useState<Item[]>([]),
     [tab, show] = useState(
@@ -87,12 +105,22 @@ function App() {
           ...item,
           history: [old.text, ...(old.history || [])].slice(0, 10),
         };
-      set(await records(item, remove));
+      set(
+        await records(
+          item,
+          remove,
+          stored.find((i) => i.id === item?.id),
+        ),
+      );
       loadedSet(true);
       warn("");
       if (item) open(undefined);
-    } catch {
-      warn("Stockage indisponible. Vérifie l’espace libre avant de réessayer.");
+    } catch (e) {
+      warn(
+        e instanceof Error && e.message.startsWith("Conflit")
+          ? e.message
+          : "Stockage indisponible. Vérifie l’espace libre avant de réessayer.",
+      );
     }
   }
   useEffect(() => {
@@ -105,7 +133,17 @@ function App() {
     if ("serviceWorker" in navigator)
       navigator.serviceWorker
         .register("/sw.js")
-        .then(() => navigator.serviceWorker.ready)
+        .then((reg) => {
+          function check() {
+            if (reg.waiting && navigator.serviceWorker.controller) notify(true);
+          }
+          check();
+          const track = () =>
+            reg.installing?.addEventListener("statechange", check);
+          track();
+          reg.addEventListener("updatefound", track);
+          return navigator.serviceWorker.ready;
+        })
         .then(() => {
           if (navigator.serviceWorker.controller) ready(true);
           else
@@ -145,6 +183,11 @@ function App() {
   const add = (note: boolean) => open(fresh(note ? 2 : 1));
   async function restore(files: File[]) {
     try {
+      if (
+        files.length > 300 ||
+        files.reduce((sum, f) => sum + f.size, 0) > 64000000
+      )
+        throw Error();
       const batch = (
         await Promise.all(
           files.map(async (f) =>
@@ -156,19 +199,20 @@ function App() {
         )
       ).flat();
       const accepted: Item[] = [];
+      const ids = new Set(items.map((i) => i.id));
+      const fingerprint = (i: Item) =>
+        JSON.stringify([kind(i), i.meta, i.text, i.body]);
+      const signatures = batch.some((entry) => !entry.backup)
+        ? new Set(items.map(fingerprint))
+        : undefined;
       for (const { row, backup } of batch) {
-        if (
-          [...items, ...accepted].some(
-            (i) =>
-              i.id === row.id ||
-              (!backup &&
-                kind(i) === kind(row) &&
-                i.meta === row.meta &&
-                i.text === row.text &&
-                i.body === row.body),
-          )
-        )
-          continue;
+        if (ids.has(row.id)) continue;
+        if (signatures) {
+          const signature = fingerprint(row);
+          if (!backup && signatures.has(signature)) continue;
+          signatures.add(signature);
+        }
+        ids.add(row.id);
         accepted.push(row);
       }
       if (!accepted.length) {
@@ -205,6 +249,12 @@ function App() {
         <Clock />
         <small>{offline ? "Hors ligne disponible" : "Sur cet appareil"}</small>
       </header>
+      {updateReady && (
+        <article role="status">
+          Mise à jour prête. Enregistre ton travail, ferme tous les onglets et
+          fenêtres de l’app puis rouvre-la.
+        </article>
+      )}
       {tab >= 7 ? (
         <Guard
           fallback={
@@ -272,6 +322,21 @@ function App() {
                 offline={offline}
               />
               {prefs}
+              <details className="personal availability">
+                <summary>Disponibilité et confidentialité</summary>
+                <p>
+                  Les tâches, notes, missions et documents restent dans ce
+                  navigateur. Les alertes du tableau de bord sont locales.
+                  Notifications push, verrouillage de l’app et synchronisation
+                  automatique indisponibles.
+                </p>
+                <p>
+                  Les agents sont des profils. Seules les règles de l’Assistant
+                  s’exécutent localement. Les autres traitements exigent une
+                  action manuelle ou une intégration autorisée.
+                </p>
+                <button onClick={() => go(3)}>Sauvegarder mes données</button>
+              </details>
             </>
           )}
           {space && (
@@ -303,6 +368,13 @@ function App() {
               />
               {space && (
                 <>
+                  <Suspense fallback={<p>Ouverture…</p>}>
+                    <Backup />
+                  </Suspense>
+                  <small>
+                    Le fichier JSON contient seulement les fiches et les guides
+                    personnalisés, en clair.
+                  </small>
                   <h3>
                     {labels[current] && current
                       ? labels[current]
