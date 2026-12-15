@@ -116,13 +116,41 @@ for (const [width, height] of [
       });
       await page.goto("http://127.0.0.1:4173/");
       await page.getByText("Hors ligne disponible").waitFor();
+      await expect(page.locator(".hero")).toContainText("Veille");
       const orb = page.locator(".orb");
-      const pixels = () => orb.evaluate((c) => c.toDataURL());
-      const start = await pixels();
+      await orb.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => resolve(true)),
+            ),
+          ),
+      );
+      // Measure actual repaints instead of comparing browser-specific GPU readbacks.
+      const moving = await orb.evaluate((c) => {
+        const ctx = c.getContext("2d");
+        const clear = ctx.clearRect.bind(ctx);
+        c.repaints = 0;
+        ctx.clearRect = (...args) => {
+          c.repaints++;
+          return clear(...args);
+        };
+        return {
+          reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+          painted: ctx.getImageData(160, 160, 1, 1).data[3] > 0,
+        };
+      });
+      expect(moving).toEqual({ reduced: true, painted: true });
       await click(page, "Personnaliser");
       await page.getByLabel("Objectifs", { exact: true }).uncheck();
       await expect(page.locator(".metrics")).not.toContainText("Objectifs");
-      expect(await pixels()).toBe(start);
+      expect(
+        await orb.evaluate(async (c) => {
+          for (let i = 0; i < 8; i++)
+            await new Promise((r) => requestAnimationFrame(r));
+          return c.repaints;
+        }),
+      ).toBe(0);
       await page.reload();
       await expect(page.locator(".metrics")).not.toContainText("Objectifs");
       await page.getByText("Mission Control", { exact: true }).tap();

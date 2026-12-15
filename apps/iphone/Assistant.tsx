@@ -135,6 +135,14 @@ export function Assistant({ items }: { items: Item[] }) {
                     [j.agent, manager(j.agent), "CEO Agent"].includes(name)
                   ) {
                     j.allowed = false;
+                    if (j.ticket) {
+                      j.ticket = undefined;
+                      record(
+                        j,
+                        "Ticket invalidé après suspension",
+                        j.tries >= 3 ? "Échouée" : "Bloquée",
+                      );
+                    }
                     record(j, "Profil désactivé · " + name);
                   }
               }

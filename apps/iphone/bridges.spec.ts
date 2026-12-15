@@ -28,80 +28,94 @@ test("URL iOS et Obsidian, contenu isolé", () => {
     expect(() => endpoint(s)).toThrow();
   expect(() => readResponse({ status: "incomplete" })).toThrow();
 });
-test("MCP sans appel implicite, consentement, session et pagination", async ({
-  page,
-}) => {
-  const methods: string[] = [];
-  await page.route("https://catalogue.invalid/mcp", async (route) => {
-    const req = route.request();
-    const headers = {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Headers": "*",
-      "Access-Control-Expose-Headers": "Mcp-Session-Id",
-      "Mcp-Session-Id": "session-test",
-    };
-    if (req.method() === "OPTIONS")
-      return route.fulfill({ headers, status: 204 });
-    const { method, id, params } = req.postDataJSON();
-    methods.push(method);
-    expect(req.headers().cookie).toBeUndefined();
-    if (method !== "initialize")
-      expect(req.headers()["mcp-session-id"]).toBe("session-test");
-    if (method === "notifications/initialized")
-      return route.fulfill({ headers, status: 202 });
-    const result =
-      method === "initialize"
-        ? {
-            serverInfo: { name: "Test" },
-            protocolVersion: "2025-06-18",
-            capabilities: { tools: {} },
-          }
-        : params.cursor
-          ? { tools: [{ name: "second" }] }
-          : { tools: [{ name: "premier" }], nextCursor: "next" };
-    await route.fulfill({ headers, json: { jsonrpc: "2.0", id, result } });
+test.describe("Transport MCP", () => {
+  test.use({ serviceWorkers: "block" });
+  test("MCP sans appel implicite, consentement, session et pagination", async ({
+    page,
+  }) => {
+    const methods: string[] = [];
+    // Intercept the test endpoint in the browser context, including preflights.
+    const context = page.context();
+
+    await context.route("https://catalogue.invalid/mcp", async (route) => {
+      const req = route.request();
+      const headers = {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Headers":
+          "content-type,mcp-protocol-version,mcp-session-id",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Expose-Headers": "Mcp-Session-Id",
+        "Mcp-Session-Id": "session-test",
+      };
+      if (req.method() === "OPTIONS")
+        return route.fulfill({ headers, status: 204 });
+      const { method, id, params } = req.postDataJSON();
+      methods.push(method);
+      expect(req.headers().cookie).toBeUndefined();
+      if (method !== "initialize")
+        expect(req.headers()["mcp-session-id"]).toBe("session-test");
+      if (method === "notifications/initialized")
+        return route.fulfill({ headers, status: 202 });
+      const result =
+        method === "initialize"
+          ? {
+              serverInfo: { name: "Test" },
+              protocolVersion: "2025-06-18",
+              capabilities: { tools: {} },
+            }
+          : params.cursor
+            ? { tools: [{ name: "second" }] }
+            : { tools: [{ name: "premier" }], nextCursor: "next" };
+      await route.fulfill({ headers, json: { jsonrpc: "2.0", id, result } });
+    });
+    await start(page);
+    await page.getByLabel("Nom du serveur").fill("Test");
+    await page.getByLabel("Adresse MCP").fill("https://catalogue.invalid/mcp");
+    await page
+      .getByRole("button", { name: "Ajouter sans connexion", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Modifier le profil", exact: true })
+      .click();
+    await page.getByLabel("Nom du serveur").fill("Nouveau");
+    await page
+      .getByRole("button", {
+        name: "Enregistrer les modifications",
+        exact: true,
+      })
+      .click();
+    await expect(page.getByRole("heading", { name: "Nouveau" })).toBeVisible();
+    const check = page.getByRole("button", {
+      name: "Tester le serveur",
+      exact: true,
+    });
+    page.once("dialog", (d) => d.dismiss());
+    await check.click();
+    expect(methods).toEqual([]);
+    page.once("dialog", (d) => d.accept());
+    await check.click();
+    await expect(page.getByText(/premier, second/)).toBeVisible();
+    expect(methods).toEqual([
+      "initialize",
+      "notifications/initialized",
+      "tools/list",
+      "tools/list",
+    ]);
+    await page.reload();
+    await page.locator(".connections").click();
+    await expect(page.getByText("Dernier test réussi")).toBeVisible();
+    await context.route("https://catalogue.invalid/mcp", (r) =>
+      r.fulfill({
+        status: 403,
+        headers: { "Access-Control-Allow-Origin": "*" },
+      }),
+    );
+    page.once("dialog", (d) => d.accept());
+    await check.click();
+    await expect(page.getByText(/Échec ·/)).toBeVisible();
+    await page.getByText("Oublier", { exact: true }).click();
+    await expect(check).toHaveCount(0);
   });
-  await start(page);
-  await page.getByLabel("Nom du serveur").fill("Test");
-  await page.getByLabel("Adresse MCP").fill("https://catalogue.invalid/mcp");
-  await page
-    .getByRole("button", { name: "Ajouter sans connexion", exact: true })
-    .click();
-  await page
-    .getByRole("button", { name: "Modifier le profil", exact: true })
-    .click();
-  await page.getByLabel("Nom du serveur").fill("Nouveau");
-  await page
-    .getByRole("button", { name: "Enregistrer les modifications", exact: true })
-    .click();
-  await expect(page.getByRole("heading", { name: "Nouveau" })).toBeVisible();
-  const check = page.getByRole("button", {
-    name: "Tester le serveur",
-    exact: true,
-  });
-  page.once("dialog", (d) => d.dismiss());
-  await check.click();
-  expect(methods).toEqual([]);
-  page.once("dialog", (d) => d.accept());
-  await check.click();
-  await expect(page.getByText(/premier, second/)).toBeVisible();
-  expect(methods).toEqual([
-    "initialize",
-    "notifications/initialized",
-    "tools/list",
-    "tools/list",
-  ]);
-  await page.reload();
-  await page.locator(".connections").click();
-  await expect(page.getByText("Dernier test réussi")).toBeVisible();
-  await page.route("https://catalogue.invalid/mcp", (r) =>
-    r.fulfill({ status: 403, headers: { "Access-Control-Allow-Origin": "*" } }),
-  );
-  page.once("dialog", (d) => d.accept());
-  await check.click();
-  await expect(page.getByText(/Échec ·/)).toBeVisible();
-  await page.getByText("Oublier", { exact: true }).click();
-  await expect(check).toHaveCount(0);
 });
 test("Briefing hors ligne et import Responses sans exécuter les outils", async ({
   page,

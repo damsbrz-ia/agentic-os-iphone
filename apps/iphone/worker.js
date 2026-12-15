@@ -4,7 +4,7 @@ self.onactivate = (e) =>
   e.waitUntil(
     (async () => {
       for (const key of await caches.keys())
-        if (key.startsWith("agentic-") && key !== cacheName)
+        if (/^agentic-[a-f0-9]{64}$/.test(key) && key !== cacheName)
           await caches.delete(key);
       await self.clients.claim();
     })(),

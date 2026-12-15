@@ -206,3 +206,7 @@ Chaque entrée indique la taille en octets, le chemin et, si disponible, le prem
 - 4317 `scripts/validate_skills.py`
 - 7838 `setup.sh`
 - 14 `skills` → .agents/skills (lien symbolique)
+
+## Phase 7 · Audit de la PWA
+
+L’inventaire historique ci-dessus concerne le dépôt initial. Pour la version iPhone actuelle, consulter le [rapport de recette](TEST_REPORT.md), le [registre des commandes](CONTROLS.md), la [matrice fonctionnelle](CAPABILITIES.md) et les [limites de sécurité](SECURITY.md). La PWA utilise désormais Workers Static Assets. Les évaluations locales ont été exécutées sur jeux de données fictifs.

@@ -108,3 +108,11 @@ Branche feat/iphone-integrations depuis main (ff65cc3). [Guide iPhone](PHASE_6.m
 - Catalogue MCP distant en lecture seule. Profils sur l’appareil, test manuel sans cookies, sans secret et sans exécution d’outil. La politique réseau autorise les connexions HTTPS des profils configurables. Les processus stdio d’origine restent désactivés.
 - OpenAI via le modèle Extension de Raccourcis si disponible, échange Codex manuel et lecture de fichiers Responses. Aucun relais payant ni connexion automatique.
 - Vérification sous Chromium sur Workers local. Les échanges MCP sont interceptés par Playwright et les fichiers sont fictifs. Lancement iOS, fournisseur MCP réel et compte OpenAI non testés.
+
+## Phase 7 · Version candidate du 15 décembre 2026
+
+Branche release/iphone-stable depuis main a40e722 après la phase 6. Démarrer par [TEST_REPORT.md](TEST_REPORT.md) et [CAPABILITIES.md](CAPABILITIES.md). Les documents des phases précédentes décrivent l’état de leur époque.
+
+- Corrections du stockage WebKit, des conflits de fiches, de la suspension des tickets, de la navigation et du cache. Mise à niveau de la bibliothèque PDF. Archive personnelle chiffrée séparée de la sauvegarde JSON.
+- Nouveaux modules Backup.tsx et item.ts, inventaire reproductible audit-controls.mjs, tests release.spec.ts et navigation.spec.js. Les documents racine détaillent architecture, sécurité, installation, exploitation, profils et limites.
+- Recette Linux Chromium et WebKit, compilation Node 24 et simulation Workers. Aucun service supplémentaire. La prochaine étape est la [recette matérielle](INSTALL_IPHONE.md) sur la prévisualisation avant autorisation de fusion. Vérifier ensuite l’origine de production. Ne jamais effacer les données pour réaliser une migration.

@@ -195,3 +195,9 @@ Security defaults:
 ## Contributing
 
 Issues and PRs welcome.
+
+## Version iPhone · PWA française
+
+[Installation et sauvegardes](INSTALL_IPHONE.md) · [Fonctionnalités et limites](CAPABILITIES.md) · [Rapport de tests](TEST_REPORT.md) · [Architecture](ARCHITECTURE.md) · [Sécurité](SECURITY.md) · [Déploiement](DEPLOYMENT.md) · [Avancement](PROGRESS.md)
+
+La version mobile se trouve dans apps/iphone. L’installation des outils de bureau décrits plus haut n’est pas nécessaire sur l’iPhone.

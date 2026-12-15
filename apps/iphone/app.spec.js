@@ -74,7 +74,7 @@ test("Tâche YAML et sauvegarde restaurée dans un profil vierge", async ({
     ),
   };
   page.on("dialog", (d) => d.accept());
-  const input = page.locator("input[type=file]");
+  const input = page.locator(".upload input[type=file]");
   await input.setInputFiles(file);
   await expect(page.locator(".entry")).toHaveCount(1);
   await input.setInputFiles(file);
@@ -97,7 +97,7 @@ test("Tâche YAML et sauvegarde restaurée dans un profil vierge", async ({
   await other.goto(page.url());
   await other.getByText("Tâches", { exact: true }).click();
   other.on("dialog", (d) => d.accept());
-  await other.locator("input[type=file]").setInputFiles({
+  await other.locator(".upload input[type=file]").setInputFiles({
     name: "copie.json",
     mimeType: "application/json",
     buffer: await readFile(await (await json).path()),
@@ -116,7 +116,7 @@ test("Import invalide atomique et édition des ressources hors ligne", async ({
   await page.getByText("Espace").click();
   await page.getByRole("button", { name: "Workflows", exact: true }).click();
   await expect(page.locator(".entry")).toHaveCount(11);
-  await page.locator("input[type=file]").setInputFiles(
+  await page.locator(".upload input[type=file]").setInputFiles(
     ["ok.md", "non.json"].map((name) => ({
       name,
       mimeType: "text/plain",

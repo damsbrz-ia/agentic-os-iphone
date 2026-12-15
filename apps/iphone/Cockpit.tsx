@@ -195,6 +195,7 @@ export function Core({
     const io =
       typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver((e) => {
+            if (visible === e[0].isIntersecting) return;
             visible = e[0].isIntersecting;
             resume();
           })
@@ -336,7 +337,7 @@ export function Hub({
     available.length + " / " + agents.length + " profils actifs",
     Object.values(flows).filter((f) => f.scope).length + " règles locales",
     alerts.length + " à examiner",
-    offline ? "Cache prêt · IA hors ligne" : "IA non connectée",
+    offline ? "Cache prêt · IA non connectée" : "IA non connectée",
   ];
   return (
     <>
@@ -363,7 +364,7 @@ export function Hub({
         {values.map(
           (v, k) =>
             visible(k + 4) && (
-              <button key={k} onClick={() => go([8, 11, 5, 5, 4, 5, 4][k])}>
+              <button key={k} onClick={() => go([8, 11, 5, 5, 4, 4, 15][k])}>
                 <small>{widgets[k + 4]}</small>
                 <span>{[2, 3, 5].includes(k) && !board ? "—" : v}</span>
               </button>

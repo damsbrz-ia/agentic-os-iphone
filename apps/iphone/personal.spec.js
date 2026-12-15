@@ -50,13 +50,11 @@ test("PDF local, validation, modification et ICS", async ({
 }) => {
   await start(page);
   await context.setOffline(true);
-  await page
-    .getByLabel("Importer le planning")
-    .setInputFiles({
-      name: "test.pdf",
-      mimeType: "application/pdf",
-      buffer: pdf(),
-    });
+  await page.getByLabel("Importer le planning").setInputFiles({
+    name: "test.pdf",
+    mimeType: "application/pdf",
+    buffer: pdf(),
+  });
   await expect(page.getByText("Comparaison avant validation")).toBeVisible({
     timeout: 10000,
   });
@@ -100,17 +98,24 @@ test("OCR image en français sans réseau", async ({ page, context }) => {
     x.fillText("Alex    08:15-16:15    17:00-01:30", 40, 220);
     return c.toDataURL().split(",")[1];
   });
-  await page
-    .getByLabel("Importer le planning")
-    .setInputFiles({
-      name: "test.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(png, "base64"),
-    });
+  await page.getByLabel("Importer le planning").setInputFiles({
+    name: "test.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(png, "base64"),
+  });
   await expect(page.getByLabel("Texte du planning")).toHaveValue(/Alex/i, {
     timeout: 18000,
   });
+  const source = page.getByLabel("Texte du planning");
+  const raw = await source.inputValue();
+  if (raw.includes("0O8:15")) {
+    await expect(page.getByRole("alert")).toContainText("Code inconnu");
+    await expect(page.getByText("Valider mon planning")).toHaveCount(0);
+    await source.fill(raw.replace("0O8:15", "08:15"));
+    await click(page, "Analyser ma ligne");
+  }
   await expect(page.getByText("Comparaison avant validation")).toBeVisible();
+  await expect(page.locator(".change").first()).toContainText("08:15-16:15");
 });
 test("Activité, objectif, projet et recherche", async ({ page }) => {
   await start(page);
@@ -184,13 +189,11 @@ test("Coffre Markdown et pièces jointes", async ({ page }) => {
     "Notes/test.png": new Uint8Array([0]),
   });
   page.once("dialog", (d) => d.accept());
-  await page
-    .getByLabel("Importer un coffre")
-    .setInputFiles({
-      name: "test.zip",
-      mimeType: "application/zip",
-      buffer: Buffer.from(zip),
-    });
+  await page.getByLabel("Importer un coffre").setInputFiles({
+    name: "test.zip",
+    mimeType: "application/zip",
+    buffer: Buffer.from(zip),
+  });
   await page.getByText("Créer une note · Notes/A.md").waitFor();
   const pending = page.waitForEvent("download");
   await click(page, "Exporter le coffre et les notes");
